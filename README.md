@@ -20,6 +20,7 @@
 |---|---|
 | `index.html` | チューナー本体（単一ファイルのWebアプリ） `/` |
 | `scales.html` | スケール指板表のページ `/scales` |
+| `chords.html` | コード指板表のページ `/chords`（34コードタイプ×12キー、押さえ方を自動生成、最大5フォーム、ストラム／アルペジオ試奏） |
 | `worker.js` | 両ページを埋め込んで配信する Cloudflare Worker（ビルド生成物） |
 | `build.mjs` | `index.html` と `scales.html` から `worker.js` を生成するビルドスクリプト |
 | `wrangler.toml` | Workers の設定 |
