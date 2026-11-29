@@ -62,6 +62,19 @@
   .note-row .panel { flex: 1; padding: 13px 15px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
   footer { margin-top: 26px; font-size: 12px; color: #6d6e77; text-align: center; line-height: 1.8; }
   @media (max-width: 420px) { .note-name { font-size: 68px; } }
+
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .site-header .brand { font-size: 17px; font-weight: 800; letter-spacing: .03em; }
+  .site-header .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .site-nav { display: flex; gap: 7px; align-items: center; }
+  .site-header select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font-size: 14px; }
+
+  .site-nav a { color: var(--muted); text-decoration: none; border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; border-radius: 999px; font-size: 13.5px; }
+  .site-nav a.active { color: #17181a; background: var(--amber); border-color: var(--amber); font-weight: 700; }
+  .page-link-card { display: block; margin-top: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; color: var(--text); text-decoration: none; }
+  .page-link-card b { font-size: 15.5px; }
+  .page-link-card span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .page-link-card .arrow { float: right; color: var(--amber); font-size: 18px; }
   /* --- scale chart --- */
   .scale-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .scale-controls select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px; font-size: 14px; max-width: 100%; }
@@ -102,10 +115,23 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>楽器チューナー</h1>
-    <span class="sub">クロマチック / マイク検出</span>
-  </header>
+  <div class="site-header">
+    <div class="brand">楽器チューナー<small>チューナーとスケール指板表</small></div>
+    <nav class="site-nav">
+    <select id="hdrInst" aria-label="楽器を選択">
+      <option value="chromatic">クロマチック</option>
+      <option value="guitar">ギター</option>
+      <option value="bass">ベース</option>
+      <option value="violin">バイオリン</option>
+      <option value="viola">ヴィオラ</option>
+      <option value="cello">チェロ</option>
+      <option value="ukulele">ウクレレ</option>
+      <option value="piano">ピアノ</option>
+    </select>
+      <a href="/" class="active">チューナー</a>
+      <a href="/scales">スケール指板表</a>
+    </nav>
+  </div>
 
   <div class="panel">
     <div class="note-area">
@@ -127,8 +153,7 @@
   </div>
 
   <section>
-    <h2>楽器プリセット（弦を選ぶと基準音が鳴り、その音に固定して判定します）</h2>
-    <div class="inst-row" id="instRow"></div>
+    <h2>弦の選択（楽器は上のヘッダーで切り替え。弦を選ぶと基準音が鳴り、その音に固定して判定します）</h2>
     <div class="strings" id="strings"></div>
   </section>
 
@@ -142,39 +167,12 @@
     </div>
   </section>
 
-  <section>
-    <h2>スケール指板表</h2>
-    <div class="scale-controls" id="scaleInstRow"></div>
-    <div class="scale-controls">
-      <select id="keySel" aria-label="キー"></select>
-      <select id="scaleSel" aria-label="スケール"></select>
-    </div>
-    <div class="scale-controls">
-      <span class="seg-label">向き</span>
-      <span class="seg" id="orientSeg">
-        <button data-v="h" class="active">横</button><button data-v="v">縦</button>
-      </span>
-      <span class="seg-label" id="fretLabel">フレット</span>
-      <span class="seg" id="fretSeg">
-        <button data-v="12">12</button><button data-v="15" class="active">15</button><button data-v="22">22</button>
-      </span>
-      <span class="seg-label">表示</span>
-      <span class="seg" id="labelSeg">
-        <button data-v="name" class="active">音名</button><button data-v="degree">度数</button>
-      </span>
-    </div>
-    <div class="scale-controls">
-      <span class="seg-label">試聴範囲</span>
-      <span class="seg" id="octSeg">
-        <button data-v="1" class="active">1オクターブ</button><button data-v="2">2オクターブ</button>
-      </span>
-      <button class="play-btn" id="scalePlay">▶ スケールを試聴</button>
-    </div>
-    <div class="scale-title" id="scaleTitle"></div>
-    <div class="scale-notes" id="scaleNotes"></div>
-    <div class="board-scroll"><div id="boardArea"></div></div>
-    <div class="scale-status" id="scaleStatus">丸をタップするとその音が鳴ります。ルート（根音）はオレンジ色です。</div>
-  </section>
+
+  <a class="page-link-card" href="/scales">
+    <span class="arrow">→</span>
+    <b>スケール指板表</b>
+    <span>31スケール対応。ギター／ベース／ウクレレ／ピアノ鍵盤、キー・縦横切替、試聴つき</span>
+  </a>
 
   <div class="note-row">
     <div class="panel">音は端末の中だけで処理します。録音も送信もされません。</div>
@@ -197,7 +195,8 @@
     { id: "violin", name: "バイオリン", strings: [["G線", "G3"], ["D線", "D4"], ["A線", "A4"], ["E線", "E5"]] },
     { id: "viola", name: "ヴィオラ", strings: [["C線", "C3"], ["G線", "G3"], ["D線", "D4"], ["A線", "A4"]] },
     { id: "cello", name: "チェロ", strings: [["C線", "C2"], ["G線", "G2"], ["D線", "D3"], ["A線", "A3"]] },
-    { id: "ukulele", name: "ウクレレ", strings: [["4弦", "G4"], ["3弦", "C4"], ["2弦", "E4"], ["1弦", "A4"]] }
+    { id: "ukulele", name: "ウクレレ", strings: [["4弦", "G4"], ["3弦", "C4"], ["2弦", "E4"], ["1弦", "A4"]] },
+    { id: "piano", name: "ピアノ", strings: [] }
   ];
 
   var a4 = parseInt(localStorage.getItem("tuner_a4") || "440", 10);
@@ -224,21 +223,24 @@
   }
 
   // --- instrument UI ---
-  var instRow = el("instRow"), stringsEl = el("strings");
-  INSTRUMENTS.forEach(function (inst, i) {
-    var b = document.createElement("button");
-    b.className = "inst-btn" + (i === 0 ? " active" : "");
-    b.textContent = inst.name;
-    b.onclick = function () {
-      var btns = instRow.children;
-      for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
-      b.classList.add("active");
-      renderStrings(inst);
-      unlock();
-    };
-    instRow.appendChild(b);
-  });
+  var stringsEl = el("strings");
+  var hdrInst = el("hdrInst");
+  var currentInst = INSTRUMENTS[0];
+  function findInst(id) {
+    var found = INSTRUMENTS[0];
+    INSTRUMENTS.forEach(function (x) { if (x.id === id) found = x; });
+    return found;
+  }
+  function applyInstrument(id) {
+    currentInst = findInst(id);
+    hdrInst.value = currentInst.id;
+    localStorage.setItem("tool_instrument", currentInst.id);
+    renderStrings(currentInst);
+    unlock();
+  }
+  hdrInst.onchange = function () { applyInstrument(hdrInst.value); };
   function renderStrings(inst) {
+    currentInst = inst;
     stringsEl.innerHTML = "";
     inst.strings.forEach(function (pair) {
       var midi = midiOfName(pair[1]);
@@ -263,6 +265,8 @@
     for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
   }
 
+  applyInstrument(localStorage.getItem("tool_instrument") || "chromatic");
+
   // --- A4 control ---
   var a4range = el("a4range"), a4out = el("a4out");
   a4range.value = a4;
@@ -272,8 +276,8 @@
     a4 = Math.min(466, Math.max(415, v));
     a4range.value = a4; showA4();
     localStorage.setItem("tuner_a4", String(a4));
-    var active = document.querySelector(".inst-btn.active");
-    if (active) active.click();
+    renderStrings(currentInst);
+    unlock();
   }
   a4range.oninput = function () { setA4(parseInt(a4range.value, 10)); };
   el("a4minus").onclick = function () { setA4(a4 - 1); };
@@ -416,259 +420,6 @@
     t.style.left = (50 + p) + "%";
     meter.appendChild(t);
   }
-})();
-</script>
-<script>
-(function () {
-  var NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-  var KEYS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-  // [name, group, intervals, degree labels]
-  var SCALES = [
-    ["メジャー", "基本", [0,2,4,5,7,9,11], ["R","2","3","4","5","6","7"]],
-    ["ナチュラルマイナー", "基本", [0,2,3,5,7,8,10], ["R","2","♭3","4","5","♭6","♭7"]],
-    ["ハーモニックマイナー", "基本", [0,2,3,5,7,8,11], ["R","2","♭3","4","5","♭6","7"]],
-    ["メロディックマイナー", "基本", [0,2,3,5,7,9,11], ["R","2","♭3","4","5","6","7"]],
-    ["メジャーペンタトニック", "ペンタトニック", [0,2,4,7,9], ["R","2","3","5","6"]],
-    ["マイナーペンタトニック", "ペンタトニック", [0,3,5,7,10], ["R","♭3","4","5","♭7"]],
-    ["ブルース", "ペンタトニック", [0,3,5,6,7,10], ["R","♭3","4","♭5","5","♭7"]],
-    ["ドリアン", "モード", [0,2,3,5,7,9,10], ["R","2","♭3","4","5","6","♭7"]],
-    ["フリジアン", "モード", [0,1,3,5,7,8,10], ["R","♭2","♭3","4","5","♭6","♭7"]],
-    ["リディアン", "モード", [0,2,4,6,7,9,11], ["R","2","3","♯4","5","6","7"]],
-    ["ミクソリディアン", "モード", [0,2,4,5,7,9,10], ["R","2","3","4","5","6","♭7"]],
-    ["ロクリアン", "モード", [0,1,3,5,6,8,10], ["R","♭2","♭3","4","♭5","♭6","♭7"]],
-    ["ハーモニックメジャー", "その他", [0,2,4,5,7,8,11], ["R","2","3","4","5","♭6","7"]],
-    ["ダブルハーモニック", "その他", [0,1,4,5,7,8,11], ["R","♭2","3","4","5","♭6","7"]],
-    ["ハンガリアンマイナー", "その他", [0,2,3,6,7,8,11], ["R","2","♭3","♯4","5","♭6","7"]],
-    ["フリジアンドミナント", "その他", [0,1,4,5,7,8,10], ["R","♭2","3","4","5","♭6","♭7"]],
-    ["リディアンドミナント", "その他", [0,2,4,6,7,9,10], ["R","2","3","♯4","5","6","♭7"]],
-    ["リディアンオーギュメント", "その他", [0,2,4,6,8,9,11], ["R","2","3","♯4","♯5","6","7"]],
-    ["オルタード", "その他", [0,1,3,4,6,8,10], ["R","♭2","♭3","♭4","♭5","♭6","♭7"]],
-    ["ホールトーン", "その他", [0,2,4,6,8,10], ["R","2","3","♯4","♯5","♭7"]],
-    ["ディミニッシュ（W-H）", "その他", [0,2,3,5,6,8,9,11], ["R","2","♭3","4","♭5","♭6","6","7"]],
-    ["ディミニッシュ（H-W）", "その他", [0,1,3,4,6,7,9,10], ["R","♭2","♭3","3","♯4","5","6","♭7"]],
-    ["ビバップドミナント", "その他", [0,2,4,5,7,9,10,11], ["R","2","3","4","5","6","♭7","7"]],
-    ["ビバップメジャー", "その他", [0,2,4,5,7,8,9,11], ["R","2","3","4","5","♯5","6","7"]],
-    ["クロマチック", "その他", [0,1,2,3,4,5,6,7,8,9,10,11], ["R","♭2","2","♭3","3","4","♭5","5","♭6","6","♭7","7"]],
-    ["都節（陰）", "日本の音階", [0,1,5,7,8], ["R","♭2","4","5","♭6"]],
-    ["陽（ヨー）", "日本の音階", [0,2,5,7,9], ["R","2","4","5","6"]],
-    ["岩戸", "日本の音階", [0,1,5,6,10], ["R","♭2","4","♭5","♭7"]],
-    ["雲井", "日本の音階", [0,2,3,7,9], ["R","2","♭3","5","6"]],
-    ["平調子", "日本の音階", [0,2,3,7,8], ["R","2","♭3","5","♭6"]],
-    ["律", "日本の音階", [0,2,5,7,9], ["R","2","4","5","6"]]
-  ];
-  // strings: display order is top row first. [label, open midi]
-  var BOARDS = {
-    guitar: { name: "ギター", strings: [["1弦", 64], ["2弦", 59], ["3弦", 55], ["4弦", 50], ["5弦", 45], ["6弦", 40]] },
-    bass: { name: "ベース", strings: [["1弦", 43], ["2弦", 38], ["3弦", 33], ["4弦", 28]] },
-    ukulele: { name: "ウクレレ", strings: [["1弦", 69], ["2弦", 64], ["3弦", 60], ["4弦", 67]] },
-    piano: { name: "ピアノ", strings: null }
-  };
-  var INLAYS = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
-
-  var state = { inst: "guitar", keyPc: 0, scale: 0, orient: "h", frets: 15, label: "name", octaves: 1 };
-  var actx = null, playTimer = null, playSeq = 0;
-
-  var el = function (id) { return document.getElementById(id); };
-  function currentA4() { return parseInt(localStorage.getItem("tuner_a4") || "440", 10); }
-  function freqOf(midi) { return currentA4() * Math.pow(2, (midi - 69) / 12); }
-  function pcName(pc) { return NOTE_NAMES[((pc % 12) + 12) % 12]; }
-  function fullName(midi) { return pcName(midi) + (Math.floor(midi / 12) - 1); }
-
-  // controls
-  var instRow = el("scaleInstRow");
-  Object.keys(BOARDS).forEach(function (id) {
-    var b = document.createElement("button");
-    b.className = "inst-btn" + (id === state.inst ? " active" : "");
-    b.textContent = BOARDS[id].name;
-    b.onclick = function () {
-      state.inst = id;
-      var btns = instRow.children;
-      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === b);
-      render();
-    };
-    instRow.appendChild(b);
-  });
-  var keySel = el("keySel");
-  KEYS.forEach(function (k, i) { var o = document.createElement("option"); o.value = i; o.textContent = "キー: " + k; keySel.appendChild(o); });
-  keySel.onchange = function () { state.keyPc = parseInt(keySel.value, 10); render(); };
-  var scaleSel = el("scaleSel");
-  var groups = {};
-  SCALES.forEach(function (s, i) {
-    if (!groups[s[1]]) { groups[s[1]] = document.createElement("optgroup"); groups[s[1]].label = s[1]; scaleSel.appendChild(groups[s[1]]); }
-    var o = document.createElement("option"); o.value = i; o.textContent = s[0]; groups[s[1]].appendChild(o);
-  });
-  scaleSel.onchange = function () { state.scale = parseInt(scaleSel.value, 10); render(); };
-  function segWire(id, fn) {
-    var seg = el(id);
-    seg.addEventListener("click", function (e) {
-      if (e.target.tagName !== "BUTTON") return;
-      var btns = seg.children;
-      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === e.target);
-      fn(e.target.getAttribute("data-v"));
-    });
-  }
-  segWire("orientSeg", function (v) { state.orient = v; render(); });
-  segWire("fretSeg", function (v) { state.frets = parseInt(v, 10); render(); });
-  segWire("labelSeg", function (v) { state.label = v; render(); });
-  segWire("octSeg", function (v) { state.octaves = parseInt(v, 10); });
-
-  function scaleSet() {
-    var s = SCALES[state.scale], set = {};
-    s[2].forEach(function (iv, idx) { set[(state.keyPc + iv) % 12] = s[3][idx]; });
-    return set;
-  }
-  function dotLabel(midi, set) {
-    if (state.label === "degree") return set[((midi % 12) + 12) % 12];
-    return pcName(midi);
-  }
-  function makeDot(midi, set) {
-    var pc = ((midi % 12) + 12) % 12;
-    var d = document.createElement("button");
-    d.className = "dot" + (pc === state.keyPc ? " root" : "");
-    d.textContent = dotLabel(midi, set);
-    d.setAttribute("data-midi", midi);
-    d.title = fullName(midi) + " (" + freqOf(midi).toFixed(1) + " Hz)";
-    d.onclick = function () { playNote(midi, 900); flash(midi); };
-    return d;
-  }
-
-  function render() {
-    var s = SCALES[state.scale], set = scaleSet();
-    el("scaleTitle").textContent = KEYS[state.keyPc] + " " + s[0];
-    el("scaleNotes").textContent = "構成音: " + s[2].map(function (iv) { return pcName(state.keyPc + iv); }).join(" ");
-    var isPiano = state.inst === "piano";
-    el("orientSeg").style.display = isPiano ? "none" : "";
-    el("fretSeg").style.display = isPiano ? "none" : "";
-    el("fretLabel").style.display = isPiano ? "none" : "";
-    var area = el("boardArea"); area.innerHTML = "";
-    if (isPiano) renderPiano(area, set); else renderBoard(area, set);
-  }
-
-  function renderBoard(area, set) {
-    var strings = BOARDS[state.inst].strings, frets = state.frets;
-    var board = document.createElement("div");
-    board.className = "board" + (state.orient === "v" ? " vert" : "");
-    var r, c;
-    if (state.orient === "h") {
-      board.style.gridTemplateColumns = "46px repeat(" + (frets + 1) + ", minmax(30px, 1fr))";
-      board.appendChild(document.createElement("div"));
-      for (c = 0; c <= frets; c++) { var n = document.createElement("div"); n.className = "fret-num"; n.textContent = c === 0 ? "開放" : c; board.appendChild(n); }
-      strings.forEach(function (st) {
-        var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0] + " " + pcName(st[1]); board.appendChild(lab);
-        for (c = 0; c <= frets; c++) board.appendChild(boardCell(st[1] + c, c, set, strings.length));
-      });
-    } else {
-      board.style.gridTemplateColumns = "34px repeat(" + strings.length + ", minmax(44px, 1fr))";
-      board.appendChild(document.createElement("div"));
-      strings.forEach(function (st) { var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0]; board.appendChild(lab); });
-      for (r = 0; r <= frets; r++) {
-        var fn = document.createElement("div"); fn.className = "fret-num"; fn.textContent = r === 0 ? "開放" : r; board.appendChild(fn);
-        strings.forEach(function (st) { board.appendChild(boardCell(st[1] + r, r, set, strings.length)); });
-      }
-    }
-    area.appendChild(board);
-  }
-  function boardCell(midi, fret, set, nStrings) {
-    var cell = document.createElement("div");
-    cell.className = "cell" + (fret === 0 ? " open" : "");
-    var pc = ((midi % 12) + 12) % 12;
-    if (set[pc] !== undefined) cell.appendChild(makeDot(midi, set));
-    else if (INLAYS[fret] && fret > 0) { var m = document.createElement("span"); m.className = "inlay"; cell.appendChild(m); }
-    return cell;
-  }
-
-  function renderPiano(area, set) {
-    var wrap = document.createElement("div");
-    var piano = document.createElement("div"); piano.className = "piano";
-    var start = 48; // C3
-    var whites = [];
-    var m;
-    for (m = start; m <= start + 36; m++) { if ([0,2,4,5,7,9,11].indexOf(m % 12) >= 0) whites.push(m); }
-    whites.forEach(function (wm, wi) {
-      var key = document.createElement("button");
-      var pc = wm % 12;
-      key.className = "pkey" + (set[pc] !== undefined ? " in-scale" : "") + (pc === state.keyPc ? " root" : "");
-      key.setAttribute("data-midi", wm);
-      var lab = document.createElement("span"); lab.className = "plabel";
-      lab.textContent = set[pc] !== undefined ? (state.label === "degree" ? set[pc] : pcName(wm)) : (pc === 0 ? "C" + (Math.floor(wm / 12) - 1) : "");
-      key.appendChild(lab);
-      key.onclick = function () { playNote(wm, 900); flash(wm); };
-      piano.appendChild(key);
-      var next = wm + 1;
-      if ([1,3,6,8,10].indexOf(next % 12) >= 0 && next <= start + 36) {
-        var bk = document.createElement("button");
-        var bpc = next % 12;
-        bk.className = "pkey-b" + (set[bpc] !== undefined ? " in-scale" : "") + (bpc === state.keyPc ? " root" : "");
-        bk.setAttribute("data-midi", next);
-        bk.style.left = ((wi + 1) / whites.length * 100) + "%";
-        bk.style.width = (100 / whites.length * 0.62) + "%";
-        var bl = document.createElement("span"); bl.className = "plabel";
-        bl.textContent = set[bpc] !== undefined ? (state.label === "degree" ? set[bpc] : pcName(next)) : "";
-        bk.appendChild(bl);
-        bk.onclick = function () { playNote(next, 900); flash(next); };
-        piano.appendChild(bk);
-      }
-    });
-    wrap.appendChild(piano);
-    area.appendChild(wrap);
-  }
-
-  // --- playback ---
-  function ensureCtx() {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    return actx;
-  }
-  function playNote(midi, durMs) {
-    try {
-      var ctx = ensureCtx(), t = ctx.currentTime, f = freqOf(midi);
-      var gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + durMs / 1000);
-      [[1, 1], [2, 0.32], [3, 0.1]].forEach(function (h) {
-        var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f * h[0];
-        var g = ctx.createGain(); g.gain.value = h[1];
-        o.connect(g); g.connect(gain); o.start(t); o.stop(t + durMs / 1000 + 0.05);
-      });
-      gain.connect(ctx.destination);
-    } catch (e) { /* ignore */ }
-  }
-  function flash(midi) {
-    var nodes = document.querySelectorAll("[data-midi='" + midi + "']");
-    nodes.forEach(function (n) { n.classList.add("playing"); setTimeout(function () { n.classList.remove("playing"); }, 300); });
-    el("scaleStatus").textContent = "再生中: " + fullName(midi) + "（" + freqOf(midi).toFixed(1) + " Hz）";
-  }
-  var playBtn = el("scalePlay");
-  playBtn.onclick = function () {
-    if (playTimer) { stopPlay(); return; }
-    var s = SCALES[state.scale];
-    var root = 60 + state.keyPc; // C4-B4
-    var seq = [];
-    var oct, i;
-    for (oct = 0; oct < state.octaves; oct++) for (i = 0; i < s[2].length; i++) seq.push(root + oct * 12 + s[2][i]);
-    seq.push(root + state.octaves * 12);
-    var down = seq.slice(0, -1).reverse();
-    seq = seq.concat(down);
-    var mySeq = ++playSeq, idx = 0, stepMs = 330;
-    playBtn.textContent = "■ 停止"; playBtn.classList.add("stop");
-    el("scaleStatus").textContent = KEYS[state.keyPc] + " " + s[0] + " を試聴中…（" + state.octaves + "オクターブ往復）";
-    function step() {
-      if (mySeq !== playSeq) return;
-      if (idx >= seq.length) { stopPlay(); el("scaleStatus").textContent = "試聴が終わりました。丸をタップするとその音が鳴ります。"; return; }
-      playNote(seq[idx], stepMs * 1.15); flash(seq[idx]); idx++;
-      playTimer = setTimeout(step, stepMs);
-    }
-    step();
-  };
-  function stopPlay() {
-    playSeq++;
-    if (playTimer) clearTimeout(playTimer);
-    playTimer = null;
-    playBtn.textContent = "▶ スケールを試聴"; playBtn.classList.remove("stop");
-  }
-
-  render();
 })();
 </script>
 </body>

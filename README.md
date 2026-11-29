@@ -18,10 +18,13 @@
 
 | ファイル | 内容 |
 |---|---|
-| `index.html` | チューナー本体（単一ファイルのWebアプリ） |
-| `worker.js` | `index.html` を埋め込んで配信する Cloudflare Worker（ビルド生成物） |
-| `build.mjs` | `index.html` から `worker.js` を生成するビルドスクリプト |
+| `index.html` | チューナー本体（単一ファイルのWebアプリ） `/` |
+| `scales.html` | スケール指板表のページ `/scales` |
+| `worker.js` | 両ページを埋め込んで配信する Cloudflare Worker（ビルド生成物） |
+| `build.mjs` | `index.html` と `scales.html` から `worker.js` を生成するビルドスクリプト |
 | `wrangler.toml` | Workers の設定 |
+
+両ページ共通のヘッダーに、ページ切替ナビと楽器選択があります。楽器選択はページ間で共有されます（localStorage に保存）。
 
 DBは使用しません。音声はブラウザ内だけで処理されます。
 
