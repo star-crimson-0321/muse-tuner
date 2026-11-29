@@ -20,7 +20,9 @@
 |---|---|
 | `index.html` | チューナー本体（単一ファイルのWebアプリ） `/` |
 | `scales.html` | スケール指板表のページ `/scales` |
-| `chords.html` | コード指板表のページ `/chords`（34コードタイプ×12キー、押さえ方を自動生成、最大5フォーム、ストラム／アルペジオ試奏） |
+| `chords.html` | コード指板表のページ `/chords`（34コードタイプ×12キー、最大5フォーム、ストラム／アルペジオ試奏） |
+
+コードの押さえ方は、一般的なコードフォーム集 [chords-db](https://github.com/tombatossals/chords-db)（MITライセンス）のデータを検証して取り込んだものが基本です。データの無いコード（maj7♯11、7♯11、ウクレレの5／add11など）とベースの一部は、構成音から自動生成しています。取り込み時に「必須音が全て含まれ、コード外の音が無いこと」を全フォームで検証しています。
 | `worker.js` | 両ページを埋め込んで配信する Cloudflare Worker（ビルド生成物） |
 | `build.mjs` | `index.html` と `scales.html` から `worker.js` を生成するビルドスクリプト |
 | `wrangler.toml` | Workers の設定 |
