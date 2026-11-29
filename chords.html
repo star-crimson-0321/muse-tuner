@@ -111,6 +111,10 @@
   .page-link-card .arrow { float: right; color: var(--amber); font-size: 18px; }
 
   .mute-mark { color: var(--muted); font-size: 16px; font-weight: 700; }
+  .cell.barre-seg::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 32px; transform: translateX(-50%); background: rgba(217, 164, 65, .35); border-radius: 999px; }
+  .board.vert .cell.barre-seg::after { left: -3px; right: -3px; top: 50%; bottom: auto; width: auto; height: 32px; transform: translateY(-50%); }
+  .form-head { font-weight: 700; font-size: 15px; margin: 16px 0 6px; }
+  .form-head .tag { color: var(--amber); font-size: 12.5px; font-weight: 700; margin-left: 8px; }
   .form-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
   .chord-notes { font-size: 15px; margin-top: 6px; }
 </style>
@@ -344,7 +348,7 @@
   }
 
   // ---------- state ----------
-  var state = { inst: "guitar", key: 0, chord: 0, form: 0, speed: "normal", frets: 15, orient: "h" };
+  var state = { inst: "guitar", key: 0, chord: 0, form: 0, speed: "normal", frets: 15, orient: "h", all: false };
   var voicings = [], forms = [];
   var cache = {};
 
@@ -391,10 +395,10 @@
 
   function currentNotesSeq() {
     if (state.inst === "piano") {
-      var f = forms[state.form] || [];
+      var f = forms[state.all ? 0 : state.form] || [];
       return f.map(function (m) { return { midi: m, sel: '[data-midi="' + m + '"]' }; });
     }
-    var inst = INSTRUMENTS[state.inst], v = voicings[state.form];
+    var inst = INSTRUMENTS[state.inst], v = voicings[state.all ? 0 : state.form];
     if (!v) return [];
     var seq = [];
     inst.lowHigh.forEach(function (open, s) {
@@ -411,6 +415,36 @@
     playSeq(full, step, 1.1);
   };
 
+  function barreInfo(v) {
+    var fretted = v.frets.filter(function (f) { return f > 0; });
+    if (!fretted.length) return null;
+    var mf = Math.min.apply(null, fretted);
+    var count = v.frets.filter(function (f) { return f === mf; }).length;
+    return count >= 2 ? { fret: mf, count: count } : null;
+  }
+  function formInfo(v) {
+    var b = barreInfo(v);
+    if (v.pos === 0) return b ? "開放・バレー" : "開放";
+    return b ? "バレー（" + b.fret + "F）" : v.minF + "フレット";
+  }
+  function addFormButtons(formRow, count, infoFn) {
+    for (var i = 0; i < count; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.className = "inst-btn" + (!state.all && idx === state.form ? " active" : "");
+        b.textContent = String(idx + 1);
+        b.title = infoFn(idx);
+        b.onclick = function () { state.all = false; state.form = idx; render(); };
+        formRow.appendChild(b);
+      })(i);
+    }
+    var all = document.createElement("button");
+    all.className = "inst-btn" + (state.all ? " active" : "");
+    all.textContent = "全て表示";
+    all.onclick = function () { state.all = true; render(); };
+    formRow.appendChild(all);
+  }
+
   function render() {
     clearTimers();
     var ch = CHORDS[state.chord];
@@ -424,15 +458,19 @@
     if (state.inst === "piano") {
       forms = pianoForms(state.key, ch);
       if (state.form >= forms.length) state.form = 0;
-      forms.forEach(function (f, i) {
-        var b = document.createElement("button");
-        b.className = "inst-btn" + (i === state.form ? " active" : "");
-        b.textContent = i === 0 ? "基本形" : "第" + i + "転回形";
-        b.onclick = function () { state.form = i; render(); };
-        formRow.appendChild(b);
-      });
-      renderPiano(area, forms[state.form], state.key);
-      note.textContent = "フォームは転回形です。鍵盤をタップするとその音が鳴ります。";
+      addFormButtons(formRow, forms.length, function (i) { return i === 0 ? "基本形" : "第" + i + "転回形"; });
+      if (state.all) {
+        forms.forEach(function (f, i) {
+          var h = document.createElement("div"); h.className = "form-head";
+          h.textContent = (i + 1) + (i === 0 ? "（基本形）" : "（第" + i + "転回形）");
+          area.appendChild(h);
+          renderPiano(area, f, state.key);
+        });
+        note.textContent = "全ての転回形を表示中です。試奏は1の音で再生します。";
+      } else {
+        renderPiano(area, forms[state.form], state.key);
+        note.textContent = "フォームは転回形です。鍵盤をタップするとその音が鳴ります。";
+      }
       return;
     }
     var ck = state.inst + "|" + state.key + "|" + state.chord;
@@ -444,19 +482,23 @@
       return;
     }
     if (state.form >= voicings.length) state.form = 0;
-    voicings.forEach(function (v, i) {
-      var b = document.createElement("button");
-      b.className = "inst-btn" + (i === state.form ? " active" : "");
-      b.textContent = "フォーム" + (i + 1) + (v.pos === 0 ? "（開放）" : "（" + v.minF + "F）");
-      b.onclick = function () { state.form = i; render(); };
-      formRow.appendChild(b);
-    });
-    renderDiagram(area, voicings[state.form], state.key);
-    var v = voicings[state.form];
-    var fretted = v.frets.filter(function (f) { return f > 0; });
-    var minF = fretted.length ? Math.min.apply(null, fretted) : 0;
-    var barre = minF > 0 && v.frets.filter(function (f) { return f === minF; }).length >= 2;
-    note.textContent = (barre ? minF + "フレットにセーハ（バレー）があります。" : "セーハはありません。") + " 丸をタップするとその弦の音が鳴ります。";
+    addFormButtons(formRow, voicings.length, function (i) { return formInfo(voicings[i]); });
+    if (state.all) {
+      voicings.forEach(function (v, i) {
+        var h = document.createElement("div"); h.className = "form-head";
+        h.textContent = String(i + 1);
+        var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = formInfo(v);
+        h.appendChild(tag);
+        area.appendChild(h);
+        renderDiagram(area, v, state.key);
+      });
+      note.textContent = "全てのフォームを表示中です。試奏は1の音で再生します。バレーコードには帯（セーハ）を表示しています。";
+    } else {
+      var v = voicings[state.form];
+      renderDiagram(area, v, state.key);
+      var bi = barreInfo(v);
+      note.textContent = (bi ? "バレーコードです。" + bi.fret + "フレットを人差し指でセーハします（帯の表示）。" : "セーハはありません。") + " 丸をタップするとその弦の音が鳴ります。";
+    }
   }
 
   var INLAYS = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
@@ -469,10 +511,14 @@
     var frets = Math.max(state.frets, maxF);
     var board = document.createElement("div");
     board.className = "board" + (state.orient === "v" ? " vert" : "");
-    function makeCell(open, f) {
+    var bi = barreInfo(v);
+    var barreRows = [];
+    if (bi) inst.disp.forEach(function (st, di) { if (fretOf[st[1]].f === bi.fret) barreRows.push(di); });
+    function makeCell(open, f, posIdx) {
       var info = fretOf[open];
       var cell = document.createElement("div");
       cell.className = "cell" + (f === 0 ? " open" : "");
+      if (bi && f === bi.fret && barreRows.length && posIdx >= barreRows[0] && posIdx <= barreRows[barreRows.length - 1]) cell.classList.add("barre-seg");
       if (info.f === f) {
         var midi = open + f;
         var d = document.createElement("button");
@@ -497,9 +543,9 @@
       board.style.gridTemplateColumns = "46px repeat(" + (frets + 1) + ", minmax(30px, 1fr))";
       board.appendChild(document.createElement("div"));
       for (c = 0; c <= frets; c++) { var n = document.createElement("div"); n.className = "fret-num"; n.textContent = c === 0 ? "開放" : c; board.appendChild(n); }
-      inst.disp.forEach(function (st) {
+      inst.disp.forEach(function (st, di) {
         var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0] + " " + NAMES[st[1] % 12]; board.appendChild(lab);
-        for (c = 0; c <= frets; c++) board.appendChild(makeCell(st[1], c));
+        for (c = 0; c <= frets; c++) board.appendChild(makeCell(st[1], c, di));
       });
     } else {
       board.style.gridTemplateColumns = "34px repeat(" + inst.disp.length + ", minmax(44px, 1fr))";
@@ -507,7 +553,7 @@
       inst.disp.forEach(function (st) { var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0]; board.appendChild(lab); });
       for (r = 0; r <= frets; r++) {
         var fn = document.createElement("div"); fn.className = "fret-num"; fn.textContent = r === 0 ? "開放" : r; board.appendChild(fn);
-        inst.disp.forEach(function (st) { board.appendChild(makeCell(st[1], r)); });
+        inst.disp.forEach(function (st, di) { board.appendChild(makeCell(st[1], r, di)); });
       }
     }
     area.appendChild(board);
