@@ -110,18 +110,7 @@
   .page-link-card span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 3px; }
   .page-link-card .arrow { float: right; color: var(--amber); font-size: 18px; }
 
-  /* chord diagram */
-  .chord-wrap { overflow-x: auto; padding: 6px 2px 2px; }
-  table.chord { border-collapse: collapse; margin: 0 auto; }
-  table.chord th, table.chord td { text-align: center; padding: 0; }
-  table.chord th.fret { color: var(--muted); font-size: 12px; font-weight: 600; padding-bottom: 5px; width: 52px; }
-  table.chord td.mark { width: 30px; font-size: 17px; font-weight: 700; color: var(--muted); }
-  table.chord td.mark.open { color: var(--ok); }
-  table.chord td.sname { width: 58px; color: var(--muted); font-size: 12px; text-align: right; padding-right: 8px; }
-  table.chord td.cell { width: 52px; height: 40px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: #171d26; position: relative; }
-  table.chord td.cell .cdot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 30px; height: 30px; padding: 0 4px; border-radius: 999px; background: #2b6cb0; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; box-sizing: border-box; }
-  table.chord td.cell .cdot.root { background: #b7791f; }
-  table.chord td.cell .cdot.playing { border-color: var(--ok); box-shadow: 0 0 0 3px rgba(49, 201, 118, .35); }
+  .mute-mark { color: var(--muted); font-size: 16px; font-weight: 700; }
   .form-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
   .chord-notes { font-size: 15px; margin-top: 6px; }
 </style>
@@ -153,7 +142,18 @@
       <select id="chordSel" aria-label="コードタイプ"></select>
     </div>
     <div class="scale-controls" id="formRow"></div>
-    <div id="boardArea"></div>
+    <div class="scale-controls">
+      <span class="seg" id="fretSeg">
+        <button data-f="12">12フレット</button>
+        <button data-f="15" class="active">15フレット</button>
+        <button data-f="22">22フレット</button>
+      </span>
+      <span class="seg" id="orientSeg">
+        <button data-o="h" class="active">横</button>
+        <button data-o="v">縦</button>
+      </span>
+    </div>
+    <div class="board-scroll"><div id="boardArea"></div></div>
     <p class="form-note" id="formNote"></p>
     <div class="btn-row">
       <button class="action" id="strumDownBtn">ストラム ↓</button>
@@ -344,7 +344,7 @@
   }
 
   // ---------- state ----------
-  var state = { inst: "guitar", key: 0, chord: 0, form: 0, speed: "normal" };
+  var state = { inst: "guitar", key: 0, chord: 0, form: 0, speed: "normal", frets: 15, orient: "h" };
   var voicings = [], forms = [];
   var cache = {};
 
@@ -368,6 +368,20 @@
     state.form = 0;
     render();
   };
+  el("fretSeg").querySelectorAll("button").forEach(function (b) {
+    b.onclick = function () {
+      state.frets = Number(b.getAttribute("data-f"));
+      el("fretSeg").querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      render();
+    };
+  });
+  el("orientSeg").querySelectorAll("button").forEach(function (b) {
+    b.onclick = function () {
+      state.orient = b.getAttribute("data-o");
+      el("orientSeg").querySelectorAll("button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      render();
+    };
+  });
   el("speedSeg").querySelectorAll("button").forEach(function (b) {
     b.onclick = function () {
       state.speed = b.getAttribute("data-speed");
@@ -445,37 +459,58 @@
     note.textContent = (barre ? minF + "フレットにセーハ（バレー）があります。" : "セーハはありません。") + " 丸をタップするとその弦の音が鳴ります。";
   }
 
+  var INLAYS = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
   function renderDiagram(area, v, rootPc) {
     var inst = INSTRUMENTS[state.inst];
-    var fretted = v.frets.filter(function (f) { return f > 0; });
-    var startF = fretted.length ? Math.min.apply(null, fretted) : 1;
-    var html = '<div class="chord-wrap"><table class="chord"><tr><th></th><th></th>';
-    for (var f = startF; f < startF + 5; f++) html += '<th class="fret">' + f + "</th>";
-    html += "</tr>";
-    inst.disp.forEach(function (drow) {
-      var open = drow[1];
-      var sIdx = inst.lowHigh.indexOf(open);
-      var fret = v.frets[sIdx];
-      html += "<tr>";
-      html += '<td class="sname">' + drow[0] + " " + NAMES[open % 12] + "</td>";
-      html += '<td class="mark' + (fret === 0 ? " open" : "") + '">' + (fret === -1 ? "×" : fret === 0 ? "○" : "") + "</td>";
-      for (var f2 = startF; f2 < startF + 5; f2++) {
-        html += '<td class="cell">';
-        if (fret === f2) {
-          var midi = open + fret;
-          html += '<span class="cdot' + (midi % 12 === rootPc ? " root" : "") + '" data-sidx="' + sIdx + '" data-midi="' + midi + '">' + NAMES[midi % 12] + "</span>";
-        }
-        html += "</td>";
+    var fretOf = {};
+    inst.lowHigh.forEach(function (open, sIdx) { fretOf[open] = { f: v.frets[sIdx], s: sIdx }; });
+    var maxF = 0;
+    v.frets.forEach(function (f) { if (f > maxF) maxF = f; });
+    var frets = Math.max(state.frets, maxF);
+    var board = document.createElement("div");
+    board.className = "board" + (state.orient === "v" ? " vert" : "");
+    function makeCell(open, f) {
+      var info = fretOf[open];
+      var cell = document.createElement("div");
+      cell.className = "cell" + (f === 0 ? " open" : "");
+      if (info.f === f) {
+        var midi = open + f;
+        var d = document.createElement("button");
+        d.className = "dot" + (midi % 12 === rootPc ? " root" : "");
+        d.setAttribute("data-midi", midi);
+        d.setAttribute("data-sidx", info.s);
+        d.textContent = NAMES[midi % 12];
+        (function (mm, si) {
+          d.onclick = function () { var c = ac(); tone(mm, c.currentTime + 0.03, 1.2); flash('[data-sidx="' + si + '"]'); };
+        })(midi, info.s);
+        cell.appendChild(d);
+      } else if (f === 0 && info.f === -1) {
+        var x = document.createElement("span"); x.className = "mute-mark"; x.textContent = "×";
+        cell.appendChild(x);
+      } else if (INLAYS[f] && f > 0) {
+        var mk = document.createElement("span"); mk.className = "inlay"; cell.appendChild(mk);
       }
-      html += "</tr>";
-    });
-    html += "</table></div>";
-    area.innerHTML = html;
-    area.querySelectorAll(".cdot").forEach(function (dot) {
-      dot.addEventListener("click", function () {
-        var c = ac(); tone(Number(dot.getAttribute("data-midi")), c.currentTime + 0.03, 1.2);
+      return cell;
+    }
+    var r, c;
+    if (state.orient === "h") {
+      board.style.gridTemplateColumns = "46px repeat(" + (frets + 1) + ", minmax(30px, 1fr))";
+      board.appendChild(document.createElement("div"));
+      for (c = 0; c <= frets; c++) { var n = document.createElement("div"); n.className = "fret-num"; n.textContent = c === 0 ? "開放" : c; board.appendChild(n); }
+      inst.disp.forEach(function (st) {
+        var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0] + " " + NAMES[st[1] % 12]; board.appendChild(lab);
+        for (c = 0; c <= frets; c++) board.appendChild(makeCell(st[1], c));
       });
-    });
+    } else {
+      board.style.gridTemplateColumns = "34px repeat(" + inst.disp.length + ", minmax(44px, 1fr))";
+      board.appendChild(document.createElement("div"));
+      inst.disp.forEach(function (st) { var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0]; board.appendChild(lab); });
+      for (r = 0; r <= frets; r++) {
+        var fn = document.createElement("div"); fn.className = "fret-num"; fn.textContent = r === 0 ? "開放" : r; board.appendChild(fn);
+        inst.disp.forEach(function (st) { board.appendChild(makeCell(st[1], r)); });
+      }
+    }
+    area.appendChild(board);
   }
 
   function renderPiano(area, notes, rootPc) {
