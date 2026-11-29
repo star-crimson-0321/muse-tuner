@@ -153,6 +153,11 @@
     .seg button { padding: 10px 13px; }
   }
 </style>
+
+<style>
+  /* --- wide screens (unified) --- */
+  @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -212,10 +217,9 @@
         <button data-speed="fast">速い（16分音符）</button>
       </span>
     </div>
-    <p class="small" id="chordStatus">コードとフォームを選ぶと押さえ方が表示されます。丸をタップするとその音が鳴ります。試奏のピッチはチューナー側のA4設定に、テンポはヘッダーのメトロノームのBPMに連動します。</p>
+    <p class="small" id="chordStatus"></p>
   </section>
 
-  <p class="small">押さえ方は一般的なコードフォーム集（chords-db）をもとに表示し、バリエーションを構成音からの自動生成で補っています。ピアノは転回形がフォームになります。</p>
 </div>
 <script>
 (function () {
@@ -485,7 +489,7 @@
       timers.push(setTimeout(function () { flash(item.sel); }, 60 + i * stepMs));
     });
     el("chordStatus").textContent = "試奏中…";
-    timers.push(setTimeout(function () { el("chordStatus").textContent = "コードとフォームを選ぶと押さえ方が表示されます。丸をタップするとその音が鳴ります。"; }, 60 + seq.length * stepMs + 300));
+    timers.push(setTimeout(function () { el("chordStatus").textContent = ""; }, 60 + seq.length * stepMs + 300));
   }
 
   // ---------- state ----------

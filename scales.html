@@ -146,6 +146,11 @@
     .seg button { padding: 10px 13px; }
   }
 </style>
+
+<style>
+  /* --- wide screens (unified) --- */
+  @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
+</style>
 </head>
 <body>
 <main>
@@ -201,12 +206,11 @@
     <div class="scale-title" id="scaleTitle"></div>
     <div class="scale-notes" id="scaleNotes"></div>
     <div class="board-scroll"><div id="boardArea"></div></div>
-    <div class="scale-status" id="scaleStatus">丸をタップするとその音が鳴ります。ルート（根音）はオレンジ色です。</div>
+    <div class="scale-status" id="scaleStatus"></div>
   </section>
 
   <footer>
-    <a href="/" style="color: var(--amber); text-decoration: none;">← チューナーに戻る</a><br><br>
-    試聴の音程は、チューナー側で設定した基準ピッチ A4 に連動します
+    <a href="/" style="color: var(--amber); text-decoration: none;">← チューナーに戻る</a>
   </footer>
 </main>
 <script>
@@ -443,7 +447,7 @@
     el("scaleStatus").textContent = KEYS[state.keyPc] + " " + s[0] + " を試聴中…（" + state.octaves + "オクターブ往復）";
     function step() {
       if (mySeq !== playSeq) return;
-      if (idx >= seq.length) { stopPlay(); el("scaleStatus").textContent = "試聴が終わりました。丸をタップするとその音が鳴ります。"; return; }
+      if (idx >= seq.length) { stopPlay(); el("scaleStatus").textContent = "試聴が終わりました。"; return; }
       playNote(seq[idx], stepMs * 1.15); flash(seq[idx]); idx++;
       playTimer = setTimeout(step, stepMs);
     }

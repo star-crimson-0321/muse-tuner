@@ -150,6 +150,11 @@
     .seg button { padding: 10px 13px; }
   }
 </style>
+
+<style>
+  /* --- wide screens (unified) --- */
+  @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -193,7 +198,6 @@
     <div class="set-row">
       <div class="lab">音程の高さ <span class="val" id="pitchVal">1000 Hz</span></div>
       <input type="range" id="pitchRange" min="500" max="2000" step="10" value="1000">
-      <p class="small">強拍（アクセント）は、この音程の1.5倍の高さで鳴ります。</p>
     </div>
     <div class="set-row">
       <div class="lab">拍子（強拍の間隔）</div>
@@ -211,7 +215,6 @@
         <button class="action" id="testNormal">通常の音</button>
         <button class="action" id="testAccent">強拍の音</button>
       </div>
-      <p class="small">BPMはヘッダーで変更できます。設定は自動で保存され、全ページ共通です。</p>
     </div>
   </section>
 
@@ -220,7 +223,6 @@
     <div class="set-row">
       <div class="lab">基準音 A4 <span class="val" id="a4Val">440 Hz</span></div>
       <input type="range" id="a4Range" min="415" max="466" step="1" value="440">
-      <p class="small">チューナーページのA4設定と同じです（どちらで変えても連動します）。</p>
     </div>
   </section>
 </div>

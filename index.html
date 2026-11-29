@@ -147,6 +147,11 @@
     .seg button { padding: 10px 13px; }
   }
 </style>
+
+<style>
+  /* --- wide screens (unified) --- */
+  @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
+</style>
 </head>
 <body>
 <main>
@@ -180,7 +185,7 @@
   <div class="panel">
     <div class="note-area">
       <div class="note-name placeholder" id="noteName">--</div>
-      <div class="freq" id="freq">音を出すと、ここに周波数が出ます</div>
+      <div class="freq" id="freq">— Hz</div>
       <div class="target-label" id="targetLabel"></div>
     </div>
     <div class="meter-wrap">
@@ -197,7 +202,7 @@
   </div>
 
   <section>
-    <h2>弦の選択（楽器は上のヘッダーで切り替え。弦を選ぶと基準音が鳴り、その音に固定して判定します）</h2>
+    <h2>弦の選択</h2>
     <div class="strings" id="strings"></div>
   </section>
 
@@ -215,18 +220,8 @@
   <a class="page-link-card" href="/scales">
     <span class="arrow">→</span>
     <b>スケール指板表</b>
-    <span>31スケール対応。ギター／ベース／ウクレレ／ピアノ鍵盤、キー・縦横切替、試聴つき</span>
   </a>
 
-  <div class="note-row">
-    <div class="panel">音は端末の中だけで処理します。録音も送信もされません。</div>
-    <div class="panel">合った状態は ±5セント以内。弦は1本ずつ、他の弦をミュートして鳴らすと安定します。</div>
-  </div>
-
-  <footer>
-    スマホ / PC / Mac のブラウザで動作します（マイク許可が必要です）<br>
-    対応: ギター / ベース / バイオリン / ヴィオラ / チェロ / ウクレレ / クロマチック
-  </footer>
 </main>
 
 <script>
@@ -449,7 +444,7 @@
     micBtn.textContent = "🎙 マイクを開始";
     micBtn.classList.remove("on");
     noteNameEl.textContent = "--"; noteNameEl.classList.add("placeholder");
-    freqEl.textContent = "音を出すと、ここに周波数が出ます";
+    freqEl.textContent = "— Hz";
     centsEl.textContent = "-";
     statusEl.textContent = "マイクを開始して、楽器を1音ずつ鳴らしてください";
     statusEl.className = "status";
