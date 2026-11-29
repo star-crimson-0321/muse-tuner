@@ -2,7 +2,7 @@
 
 楽器用クロマチックチューナー。スマホ / PC / Mac のブラウザで動作します。
 
-公開URL: https://muse-tuner.star-crimson.workers.dev/
+公開URL: https://muse-tuner.star-c.workers.dev/
 
 ## 機能
 
