@@ -22,6 +22,7 @@
 | `scales.html` | スケール指板表のページ `/scales` |
 | `chords.html` | コード指板表のページ `/chords`（34コードタイプ×12キー、最大5フォーム、ストラム／アルペジオ試奏） |
 | `settings.html` | 設定ページ `/settings`（メトロノームの音源・音程・拍子、チューナーのA4） |
+| `favicon.svg` / `favicon.png.b64` | サイトアイコン（音叉マーク）。PNGはBase64テキストで保管し、ビルド時に埋め込む。`/favicon.svg`・`/favicon.ico`・`/favicon.png` で配信 |
 
 全ページ共通のヘッダーにメトロノーム（再生／停止ボタン＋BPM設定 30〜240）が付いています。メトロノームとA4の設定は localStorage に保存され、全ページで共有されます。
 
