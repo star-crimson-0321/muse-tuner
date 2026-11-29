@@ -18,6 +18,7 @@
 |---|---|
 | `index.html` | チューナー本体（単一ファイルのWebアプリ） |
 | `worker.js` | `index.html` を埋め込んで配信する Cloudflare Worker（ビルド生成物） |
+| `build.mjs` | `index.html` から `worker.js` を生成するビルドスクリプト |
 | `wrangler.toml` | Workers の設定 |
 
 DBは使用しません。音声はブラウザ内だけで処理されます。
@@ -25,4 +26,4 @@ DBは使用しません。音声はブラウザ内だけで処理されます。
 ## デプロイ
 
 Cloudflare Workers に `muse-tuner` としてデプロイ済みです。
-`index.html` を変更した場合は、`worker.js` を再生成してから再デプロイしてください。
+編集するのは `index.html` だけで大丈夫です。ビルド時に `node build.mjs` が `worker.js` を再生成します（手元では `node build.mjs` を実行してからデプロイしてください）。
