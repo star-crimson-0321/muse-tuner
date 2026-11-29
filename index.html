@@ -62,6 +62,42 @@
   .note-row .panel { flex: 1; padding: 13px 15px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
   footer { margin-top: 26px; font-size: 12px; color: #6d6e77; text-align: center; line-height: 1.8; }
   @media (max-width: 420px) { .note-name { font-size: 68px; } }
+  /* --- scale chart --- */
+  .scale-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .scale-controls select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 9px 10px; font-size: 14px; max-width: 100%; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button { background: var(--panel); color: var(--muted); border: none; padding: 9px 12px; font-size: 13.5px; cursor: pointer; }
+  .seg button.active { background: var(--amber); color: #17181a; font-weight: 700; }
+  .seg-label { font-size: 12px; color: var(--muted); margin-right: -2px; }
+  .play-btn { background: var(--amber); color: #17181a; font-weight: 700; border: none; border-radius: 7px; padding: 10px 18px; font-size: 14.5px; cursor: pointer; }
+  .play-btn.stop { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+  .scale-title { font-size: 16px; font-weight: 700; margin: 12px 0 3px; }
+  .scale-notes { font-size: 13px; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .board-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .board { display: grid; gap: 3px; min-width: 520px; }
+  .board .fret-num { font-size: 10.5px; color: var(--muted); text-align: center; align-self: end; padding-bottom: 2px; font-variant-numeric: tabular-nums; }
+  .board .str-name { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; white-space: nowrap; }
+  .cell { height: 36px; background: var(--panel2); border: 1px solid #2c2d33; border-radius: 4px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .cell.open { background: #1b1c1f; }
+  .cell .inlay { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #45464e; }
+  .dot { width: 27px; height: 27px; border-radius: 50%; background: #3d3e46; color: #ececec; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; z-index: 1; font-variant-numeric: tabular-nums; }
+  .dot.root { background: var(--amber); color: #17181a; font-weight: 800; }
+  .dot.playing, .pkey.playing, .pkey-b.playing { outline: 3px solid var(--green); outline-offset: 1px; }
+  .board.vert { min-width: 0; max-width: 430px; margin: 0 auto; }
+  .board.vert .cell { height: 40px; }
+  .board.vert .str-name { justify-content: center; padding-right: 0; align-self: end; padding-bottom: 2px; }
+  .board.vert .fret-num { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; padding-bottom: 0; }
+  .piano { position: relative; display: flex; height: 168px; min-width: 520px; user-select: none; }
+  .pkey { flex: 1; background: #f2f0eb; border: 1px solid #b9b6ae; border-radius: 0 0 5px 5px; position: relative; cursor: pointer; padding: 0; }
+  .pkey .plabel { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 11px; color: #55534e; font-weight: 600; }
+  .pkey.in-scale { background: #ffe1a8; }
+  .pkey.root { background: var(--amber); }
+  .pkey-b { position: absolute; top: 0; width: 62%; height: 58%; background: #232326; border: 1px solid #101012; border-radius: 0 0 4px 4px; transform: translateX(-50%); z-index: 2; cursor: pointer; padding: 0; }
+  .pkey-b .plabel { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-size: 10px; color: #cfcfd4; font-weight: 600; }
+  .pkey-b.in-scale { background: #8a5a17; }
+  .pkey-b.root { background: var(--amber); }
+  .pkey-b.root .plabel { color: #17181a; }
+  .scale-status { font-size: 13px; color: var(--muted); min-height: 18px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -104,6 +140,40 @@
       <button id="a4plus" aria-label="上げる">＋</button>
       <output id="a4out">A4 = 440 Hz</output>
     </div>
+  </section>
+
+  <section>
+    <h2>スケール指板表</h2>
+    <div class="scale-controls" id="scaleInstRow"></div>
+    <div class="scale-controls">
+      <select id="keySel" aria-label="キー"></select>
+      <select id="scaleSel" aria-label="スケール"></select>
+    </div>
+    <div class="scale-controls">
+      <span class="seg-label">向き</span>
+      <span class="seg" id="orientSeg">
+        <button data-v="h" class="active">横</button><button data-v="v">縦</button>
+      </span>
+      <span class="seg-label" id="fretLabel">フレット</span>
+      <span class="seg" id="fretSeg">
+        <button data-v="12">12</button><button data-v="15" class="active">15</button><button data-v="22">22</button>
+      </span>
+      <span class="seg-label">表示</span>
+      <span class="seg" id="labelSeg">
+        <button data-v="name" class="active">音名</button><button data-v="degree">度数</button>
+      </span>
+    </div>
+    <div class="scale-controls">
+      <span class="seg-label">試聴範囲</span>
+      <span class="seg" id="octSeg">
+        <button data-v="1" class="active">1オクターブ</button><button data-v="2">2オクターブ</button>
+      </span>
+      <button class="play-btn" id="scalePlay">▶ スケールを試聴</button>
+    </div>
+    <div class="scale-title" id="scaleTitle"></div>
+    <div class="scale-notes" id="scaleNotes"></div>
+    <div class="board-scroll"><div id="boardArea"></div></div>
+    <div class="scale-status" id="scaleStatus">丸をタップするとその音が鳴ります。ルート（根音）はオレンジ色です。</div>
   </section>
 
   <div class="note-row">
@@ -346,6 +416,259 @@
     t.style.left = (50 + p) + "%";
     meter.appendChild(t);
   }
+})();
+</script>
+<script>
+(function () {
+  var NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  var KEYS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  // [name, group, intervals, degree labels]
+  var SCALES = [
+    ["メジャー", "基本", [0,2,4,5,7,9,11], ["R","2","3","4","5","6","7"]],
+    ["ナチュラルマイナー", "基本", [0,2,3,5,7,8,10], ["R","2","♭3","4","5","♭6","♭7"]],
+    ["ハーモニックマイナー", "基本", [0,2,3,5,7,8,11], ["R","2","♭3","4","5","♭6","7"]],
+    ["メロディックマイナー", "基本", [0,2,3,5,7,9,11], ["R","2","♭3","4","5","6","7"]],
+    ["メジャーペンタトニック", "ペンタトニック", [0,2,4,7,9], ["R","2","3","5","6"]],
+    ["マイナーペンタトニック", "ペンタトニック", [0,3,5,7,10], ["R","♭3","4","5","♭7"]],
+    ["ブルース", "ペンタトニック", [0,3,5,6,7,10], ["R","♭3","4","♭5","5","♭7"]],
+    ["ドリアン", "モード", [0,2,3,5,7,9,10], ["R","2","♭3","4","5","6","♭7"]],
+    ["フリジアン", "モード", [0,1,3,5,7,8,10], ["R","♭2","♭3","4","5","♭6","♭7"]],
+    ["リディアン", "モード", [0,2,4,6,7,9,11], ["R","2","3","♯4","5","6","7"]],
+    ["ミクソリディアン", "モード", [0,2,4,5,7,9,10], ["R","2","3","4","5","6","♭7"]],
+    ["ロクリアン", "モード", [0,1,3,5,6,8,10], ["R","♭2","♭3","4","♭5","♭6","♭7"]],
+    ["ハーモニックメジャー", "その他", [0,2,4,5,7,8,11], ["R","2","3","4","5","♭6","7"]],
+    ["ダブルハーモニック", "その他", [0,1,4,5,7,8,11], ["R","♭2","3","4","5","♭6","7"]],
+    ["ハンガリアンマイナー", "その他", [0,2,3,6,7,8,11], ["R","2","♭3","♯4","5","♭6","7"]],
+    ["フリジアンドミナント", "その他", [0,1,4,5,7,8,10], ["R","♭2","3","4","5","♭6","♭7"]],
+    ["リディアンドミナント", "その他", [0,2,4,6,7,9,10], ["R","2","3","♯4","5","6","♭7"]],
+    ["リディアンオーギュメント", "その他", [0,2,4,6,8,9,11], ["R","2","3","♯4","♯5","6","7"]],
+    ["オルタード", "その他", [0,1,3,4,6,8,10], ["R","♭2","♭3","♭4","♭5","♭6","♭7"]],
+    ["ホールトーン", "その他", [0,2,4,6,8,10], ["R","2","3","♯4","♯5","♭7"]],
+    ["ディミニッシュ（W-H）", "その他", [0,2,3,5,6,8,9,11], ["R","2","♭3","4","♭5","♭6","6","7"]],
+    ["ディミニッシュ（H-W）", "その他", [0,1,3,4,6,7,9,10], ["R","♭2","♭3","3","♯4","5","6","♭7"]],
+    ["ビバップドミナント", "その他", [0,2,4,5,7,9,10,11], ["R","2","3","4","5","6","♭7","7"]],
+    ["ビバップメジャー", "その他", [0,2,4,5,7,8,9,11], ["R","2","3","4","5","♯5","6","7"]],
+    ["クロマチック", "その他", [0,1,2,3,4,5,6,7,8,9,10,11], ["R","♭2","2","♭3","3","4","♭5","5","♭6","6","♭7","7"]],
+    ["都節（陰）", "日本の音階", [0,1,5,7,8], ["R","♭2","4","5","♭6"]],
+    ["陽（ヨー）", "日本の音階", [0,2,5,7,9], ["R","2","4","5","6"]],
+    ["岩戸", "日本の音階", [0,1,5,6,10], ["R","♭2","4","♭5","♭7"]],
+    ["雲井", "日本の音階", [0,2,3,7,9], ["R","2","♭3","5","6"]],
+    ["平調子", "日本の音階", [0,2,3,7,8], ["R","2","♭3","5","♭6"]],
+    ["律", "日本の音階", [0,2,5,7,9], ["R","2","4","5","6"]]
+  ];
+  // strings: display order is top row first. [label, open midi]
+  var BOARDS = {
+    guitar: { name: "ギター", strings: [["1弦", 64], ["2弦", 59], ["3弦", 55], ["4弦", 50], ["5弦", 45], ["6弦", 40]] },
+    bass: { name: "ベース", strings: [["1弦", 43], ["2弦", 38], ["3弦", 33], ["4弦", 28]] },
+    ukulele: { name: "ウクレレ", strings: [["1弦", 69], ["2弦", 64], ["3弦", 60], ["4弦", 67]] },
+    piano: { name: "ピアノ", strings: null }
+  };
+  var INLAYS = { 3: 1, 5: 1, 7: 1, 9: 1, 12: 2, 15: 1, 17: 1, 19: 1, 21: 1 };
+
+  var state = { inst: "guitar", keyPc: 0, scale: 0, orient: "h", frets: 15, label: "name", octaves: 1 };
+  var actx = null, playTimer = null, playSeq = 0;
+
+  var el = function (id) { return document.getElementById(id); };
+  function currentA4() { return parseInt(localStorage.getItem("tuner_a4") || "440", 10); }
+  function freqOf(midi) { return currentA4() * Math.pow(2, (midi - 69) / 12); }
+  function pcName(pc) { return NOTE_NAMES[((pc % 12) + 12) % 12]; }
+  function fullName(midi) { return pcName(midi) + (Math.floor(midi / 12) - 1); }
+
+  // controls
+  var instRow = el("scaleInstRow");
+  Object.keys(BOARDS).forEach(function (id) {
+    var b = document.createElement("button");
+    b.className = "inst-btn" + (id === state.inst ? " active" : "");
+    b.textContent = BOARDS[id].name;
+    b.onclick = function () {
+      state.inst = id;
+      var btns = instRow.children;
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === b);
+      render();
+    };
+    instRow.appendChild(b);
+  });
+  var keySel = el("keySel");
+  KEYS.forEach(function (k, i) { var o = document.createElement("option"); o.value = i; o.textContent = "キー: " + k; keySel.appendChild(o); });
+  keySel.onchange = function () { state.keyPc = parseInt(keySel.value, 10); render(); };
+  var scaleSel = el("scaleSel");
+  var groups = {};
+  SCALES.forEach(function (s, i) {
+    if (!groups[s[1]]) { groups[s[1]] = document.createElement("optgroup"); groups[s[1]].label = s[1]; scaleSel.appendChild(groups[s[1]]); }
+    var o = document.createElement("option"); o.value = i; o.textContent = s[0]; groups[s[1]].appendChild(o);
+  });
+  scaleSel.onchange = function () { state.scale = parseInt(scaleSel.value, 10); render(); };
+  function segWire(id, fn) {
+    var seg = el(id);
+    seg.addEventListener("click", function (e) {
+      if (e.target.tagName !== "BUTTON") return;
+      var btns = seg.children;
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === e.target);
+      fn(e.target.getAttribute("data-v"));
+    });
+  }
+  segWire("orientSeg", function (v) { state.orient = v; render(); });
+  segWire("fretSeg", function (v) { state.frets = parseInt(v, 10); render(); });
+  segWire("labelSeg", function (v) { state.label = v; render(); });
+  segWire("octSeg", function (v) { state.octaves = parseInt(v, 10); });
+
+  function scaleSet() {
+    var s = SCALES[state.scale], set = {};
+    s[2].forEach(function (iv, idx) { set[(state.keyPc + iv) % 12] = s[3][idx]; });
+    return set;
+  }
+  function dotLabel(midi, set) {
+    if (state.label === "degree") return set[((midi % 12) + 12) % 12];
+    return pcName(midi);
+  }
+  function makeDot(midi, set) {
+    var pc = ((midi % 12) + 12) % 12;
+    var d = document.createElement("button");
+    d.className = "dot" + (pc === state.keyPc ? " root" : "");
+    d.textContent = dotLabel(midi, set);
+    d.setAttribute("data-midi", midi);
+    d.title = fullName(midi) + " (" + freqOf(midi).toFixed(1) + " Hz)";
+    d.onclick = function () { playNote(midi, 900); flash(midi); };
+    return d;
+  }
+
+  function render() {
+    var s = SCALES[state.scale], set = scaleSet();
+    el("scaleTitle").textContent = KEYS[state.keyPc] + " " + s[0];
+    el("scaleNotes").textContent = "構成音: " + s[2].map(function (iv) { return pcName(state.keyPc + iv); }).join(" ");
+    var isPiano = state.inst === "piano";
+    el("orientSeg").style.display = isPiano ? "none" : "";
+    el("fretSeg").style.display = isPiano ? "none" : "";
+    el("fretLabel").style.display = isPiano ? "none" : "";
+    var area = el("boardArea"); area.innerHTML = "";
+    if (isPiano) renderPiano(area, set); else renderBoard(area, set);
+  }
+
+  function renderBoard(area, set) {
+    var strings = BOARDS[state.inst].strings, frets = state.frets;
+    var board = document.createElement("div");
+    board.className = "board" + (state.orient === "v" ? " vert" : "");
+    var r, c;
+    if (state.orient === "h") {
+      board.style.gridTemplateColumns = "46px repeat(" + (frets + 1) + ", minmax(30px, 1fr))";
+      board.appendChild(document.createElement("div"));
+      for (c = 0; c <= frets; c++) { var n = document.createElement("div"); n.className = "fret-num"; n.textContent = c === 0 ? "開放" : c; board.appendChild(n); }
+      strings.forEach(function (st) {
+        var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0] + " " + pcName(st[1]); board.appendChild(lab);
+        for (c = 0; c <= frets; c++) board.appendChild(boardCell(st[1] + c, c, set, strings.length));
+      });
+    } else {
+      board.style.gridTemplateColumns = "34px repeat(" + strings.length + ", minmax(44px, 1fr))";
+      board.appendChild(document.createElement("div"));
+      strings.forEach(function (st) { var lab = document.createElement("div"); lab.className = "str-name"; lab.textContent = st[0]; board.appendChild(lab); });
+      for (r = 0; r <= frets; r++) {
+        var fn = document.createElement("div"); fn.className = "fret-num"; fn.textContent = r === 0 ? "開放" : r; board.appendChild(fn);
+        strings.forEach(function (st) { board.appendChild(boardCell(st[1] + r, r, set, strings.length)); });
+      }
+    }
+    area.appendChild(board);
+  }
+  function boardCell(midi, fret, set, nStrings) {
+    var cell = document.createElement("div");
+    cell.className = "cell" + (fret === 0 ? " open" : "");
+    var pc = ((midi % 12) + 12) % 12;
+    if (set[pc] !== undefined) cell.appendChild(makeDot(midi, set));
+    else if (INLAYS[fret] && fret > 0) { var m = document.createElement("span"); m.className = "inlay"; cell.appendChild(m); }
+    return cell;
+  }
+
+  function renderPiano(area, set) {
+    var wrap = document.createElement("div");
+    var piano = document.createElement("div"); piano.className = "piano";
+    var start = 48; // C3
+    var whites = [];
+    var m;
+    for (m = start; m <= start + 36; m++) { if ([0,2,4,5,7,9,11].indexOf(m % 12) >= 0) whites.push(m); }
+    whites.forEach(function (wm, wi) {
+      var key = document.createElement("button");
+      var pc = wm % 12;
+      key.className = "pkey" + (set[pc] !== undefined ? " in-scale" : "") + (pc === state.keyPc ? " root" : "");
+      key.setAttribute("data-midi", wm);
+      var lab = document.createElement("span"); lab.className = "plabel";
+      lab.textContent = set[pc] !== undefined ? (state.label === "degree" ? set[pc] : pcName(wm)) : (pc === 0 ? "C" + (Math.floor(wm / 12) - 1) : "");
+      key.appendChild(lab);
+      key.onclick = function () { playNote(wm, 900); flash(wm); };
+      piano.appendChild(key);
+      var next = wm + 1;
+      if ([1,3,6,8,10].indexOf(next % 12) >= 0 && next <= start + 36) {
+        var bk = document.createElement("button");
+        var bpc = next % 12;
+        bk.className = "pkey-b" + (set[bpc] !== undefined ? " in-scale" : "") + (bpc === state.keyPc ? " root" : "");
+        bk.setAttribute("data-midi", next);
+        bk.style.left = ((wi + 1) / whites.length * 100) + "%";
+        bk.style.width = (100 / whites.length * 0.62) + "%";
+        var bl = document.createElement("span"); bl.className = "plabel";
+        bl.textContent = set[bpc] !== undefined ? (state.label === "degree" ? set[bpc] : pcName(next)) : "";
+        bk.appendChild(bl);
+        bk.onclick = function () { playNote(next, 900); flash(next); };
+        piano.appendChild(bk);
+      }
+    });
+    wrap.appendChild(piano);
+    area.appendChild(wrap);
+  }
+
+  // --- playback ---
+  function ensureCtx() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function playNote(midi, durMs) {
+    try {
+      var ctx = ensureCtx(), t = ctx.currentTime, f = freqOf(midi);
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + durMs / 1000);
+      [[1, 1], [2, 0.32], [3, 0.1]].forEach(function (h) {
+        var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f * h[0];
+        var g = ctx.createGain(); g.gain.value = h[1];
+        o.connect(g); g.connect(gain); o.start(t); o.stop(t + durMs / 1000 + 0.05);
+      });
+      gain.connect(ctx.destination);
+    } catch (e) { /* ignore */ }
+  }
+  function flash(midi) {
+    var nodes = document.querySelectorAll("[data-midi='" + midi + "']");
+    nodes.forEach(function (n) { n.classList.add("playing"); setTimeout(function () { n.classList.remove("playing"); }, 300); });
+    el("scaleStatus").textContent = "再生中: " + fullName(midi) + "（" + freqOf(midi).toFixed(1) + " Hz）";
+  }
+  var playBtn = el("scalePlay");
+  playBtn.onclick = function () {
+    if (playTimer) { stopPlay(); return; }
+    var s = SCALES[state.scale];
+    var root = 60 + state.keyPc; // C4-B4
+    var seq = [];
+    var oct, i;
+    for (oct = 0; oct < state.octaves; oct++) for (i = 0; i < s[2].length; i++) seq.push(root + oct * 12 + s[2][i]);
+    seq.push(root + state.octaves * 12);
+    var down = seq.slice(0, -1).reverse();
+    seq = seq.concat(down);
+    var mySeq = ++playSeq, idx = 0, stepMs = 330;
+    playBtn.textContent = "■ 停止"; playBtn.classList.add("stop");
+    el("scaleStatus").textContent = KEYS[state.keyPc] + " " + s[0] + " を試聴中…（" + state.octaves + "オクターブ往復）";
+    function step() {
+      if (mySeq !== playSeq) return;
+      if (idx >= seq.length) { stopPlay(); el("scaleStatus").textContent = "試聴が終わりました。丸をタップするとその音が鳴ります。"; return; }
+      playNote(seq[idx], stepMs * 1.15); flash(seq[idx]); idx++;
+      playTimer = setTimeout(step, stepMs);
+    }
+    step();
+  };
+  function stopPlay() {
+    playSeq++;
+    if (playTimer) clearTimeout(playTimer);
+    playTimer = null;
+    playBtn.textContent = "▶ スケールを試聴"; playBtn.classList.remove("stop");
+  }
+
+  render();
 })();
 </script>
 </body>
