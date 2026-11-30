@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>スケール指板表 | 楽器チューナー</title>
 <meta name="description" content="31スケールの指板表。ギター・ベース・ウクレレ・ピアノ鍵盤対応、キー切替、縦・横表示、試聴機能付き。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -151,11 +154,41 @@
   /* --- wide screens (unified) --- */
   @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
 </style>
+
+<style>
+  /* === bench-instrument theme (frontend-design skill) === */
+  :root {
+    --bg: #24272d; --panel: #2b2f37; --panel2: #343943; --line: #444b55;
+    --text: #edeae1; --muted: #9aa1a9;
+    --disp: "Space Grotesk", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  .panel, .card { border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  section h2, .card h2 { font-size: 14px; color: var(--text); font-weight: 700; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  section h2::before, .card h2::before { content: ""; width: 7px; height: 7px; background: var(--amber); flex: none; }
+  .site-brand { flex-direction: row; align-items: center; gap: 10px; }
+  .brand-mark { border-radius: 7px; display: block; }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; }
+  .metro input { font-family: var(--disp); }
+  select, .seg, .seg button, .metro-btn, .play-btn, .action, .page-link-card { border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+  /* === rosewood board (frontend-design skill) === */
+  .board .cell { background: #463227; border-color: #251a12; }
+  .board .cell.open { background: #2f211a; }
+  .board .cell .inlay { background: #7a5a3c; }
+  .dot { background: #ddd6c4; color: #2a2019; font-family: var(--disp); }
+  .dot.root { background: var(--amber); color: #17181a; }
+  .board .fret-num, .pkey .plabel, .pkey-b .plabel { font-family: var(--disp); }
+  .scale-title, .chord-notes b { font-family: var(--disp); letter-spacing: .02em; }
+</style>
 </head>
 <body>
 <main>
   <div class="site-header">
-    <div class="site-brand"><span class="site-title">楽器チューナー</span><span class="site-sub">スケール指板表</span></div>
+    <div class="site-brand"><img class="brand-mark" src="/favicon.svg" alt="" width="30" height="30"><div class="brand-text"><span class="site-title">楽器チューナー</span><span class="site-sub">スケール指板表</span></div></div>
     <select id="hdrInst" aria-label="楽器を選択">
       <option value="guitar">ギター</option>
       <option value="bass">ベース</option>

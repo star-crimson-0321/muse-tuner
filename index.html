@@ -6,6 +6,9 @@
 <title>楽器チューナー</title>
 <!-- auto-deploy: GitHub連携テスト 2026-11-30 -->
 <meta name="description" content="ギター・ベース・バイオリン・ウクレレ対応のクロマチックチューナー。マイクで音を検出します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -152,11 +155,56 @@
   /* --- wide screens (unified) --- */
   @media (min-width: 900px) { main, .wrap { max-width: min(1200px, 96vw); } }
 </style>
+
+<style>
+  /* === bench-instrument theme (frontend-design skill) === */
+  :root {
+    --bg: #24272d; --panel: #2b2f37; --panel2: #343943; --line: #444b55;
+    --text: #edeae1; --muted: #9aa1a9;
+    --disp: "Space Grotesk", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  }
+  .panel, .card { border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  section h2, .card h2 { font-size: 14px; color: var(--text); font-weight: 700; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+  section h2::before, .card h2::before { content: ""; width: 7px; height: 7px; background: var(--amber); flex: none; }
+  .site-brand { flex-direction: row; align-items: center; gap: 10px; }
+  .brand-mark { border-radius: 7px; display: block; }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; }
+  .metro input { font-family: var(--disp); }
+  select, .seg, .seg button, .metro-btn, .play-btn, .action, .page-link-card { border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<style>
+  /* === LCD readout (frontend-design skill) === */
+  .lcd { background: #c3d5b9; border-color: #8fa583; box-shadow: inset 0 2px 12px rgba(24,36,22,.45), inset 0 -1px 0 rgba(255,255,255,.35); color: #20291d; }
+  .lcd .note-name { color: #20291d; font-family: var(--disp); }
+  .lcd .note-name .acc { color: #a85a10; }
+  .lcd .note-name.placeholder { color: rgba(32,41,29,.32); }
+  .lcd .freq { color: rgba(32,41,29,.66); font-family: var(--disp); }
+  .lcd .freq b { color: #20291d; }
+  .lcd .target-label { color: #a85a10; }
+  .lcd .meter { background: rgba(32,41,29,.07); border-color: rgba(32,41,29,.4); }
+  .lcd .meter .tick { background: rgba(32,41,29,.4); }
+  .lcd .meter .tick.major { background: rgba(32,41,29,.65); }
+  .lcd .meter .center-zone { background: rgba(30,125,60,.14); border-color: rgba(30,125,60,.4); }
+  .lcd .needle { background: #20291d; }
+  .lcd .needle.in-tune { background: #1e8a3c; box-shadow: 0 0 7px rgba(30,138,60,.85); }
+  .lcd .meter-scale { color: rgba(32,41,29,.62); font-family: var(--disp); }
+  .lcd .cents { color: #20291d; font-family: var(--disp); }
+  .lcd .cents small { color: rgba(32,41,29,.6); }
+  .lcd .status { color: rgba(32,41,29,.68); }
+  .lcd .status.ok { color: #1e8a3c; }
+  .lcd .status.low { color: #a85a10; }
+  .lcd .status.high { color: #b3372f; }
+  .lcd .mic-btn { background: #22252a; color: #edeae1; border: 1px solid #14161a; }
+  .lcd .mic-btn.on { background: rgba(32,41,29,.12); color: #20291d; border-color: rgba(32,41,29,.4); }
+</style>
 </head>
 <body>
 <main>
   <div class="site-header">
-    <div class="site-brand"><span class="site-title">楽器チューナー</span><span class="site-sub">チューナー</span></div>
+    <div class="site-brand"><img class="brand-mark" src="/favicon.svg" alt="" width="30" height="30"><div class="brand-text"><span class="site-title">楽器チューナー</span><span class="site-sub">チューナー</span></div></div>
     <select id="hdrInst" aria-label="楽器を選択">
       <option value="chromatic">クロマチック</option>
       <option value="guitar">ギター</option>
@@ -182,7 +230,7 @@
     </div>
   </div>
 
-  <div class="panel">
+  <div class="panel lcd">
     <div class="note-area">
       <div class="note-name placeholder" id="noteName">--</div>
       <div class="freq" id="freq">— Hz</div>
@@ -218,7 +266,6 @@
 
 
   <a class="page-link-card" href="/scales">
-    <span class="arrow">→</span>
     <b>スケール指板表</b>
   </a>
 
