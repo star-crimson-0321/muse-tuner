@@ -207,6 +207,26 @@
       <input id="metroBpm" type="number" min="30" max="240" step="1" value="100" aria-label="BPM">
       <button id="metroPlus" class="metro-step" aria-label="BPMを上げる">＋</button>
       <span class="metro-unit">BPM（30〜240）</span>
+      <select id="metroSound" aria-label="音源">
+        <option value="electronic">電子音</option>
+        <option value="wood">ウッドブロック</option>
+        <option value="cowbell">カウベル</option>
+        <option value="noise">クリック</option>
+      </select>
+      <select id="metroBeatsSel" aria-label="拍子">
+        <option value="0">拍子なし</option>
+        <option value="2">2拍子</option>
+        <option value="3">3拍子</option>
+        <option value="4">4拍子</option>
+        <option value="6">6拍子</option>
+      </select>
+      <select id="metroPitchSel" aria-label="音程">
+        <option value="500">500 Hz</option>
+        <option value="750">750 Hz</option>
+        <option value="1000">1000 Hz</option>
+        <option value="1500">1500 Hz</option>
+        <option value="2000">2000 Hz</option>
+      </select>
     </div>
   </div>
   <section>
@@ -565,6 +585,21 @@
   }
   bpmInput.value = bpm();
   bpmInput.onchange = function () { setBpm(parseInt(bpmInput.value, 10)); };
+  var soundSel = document.getElementById("metroSound");
+  var beatsSel = document.getElementById("metroBeatsSel");
+  var pitchSel = document.getElementById("metroPitchSel");
+  soundSel.value = ls("metro_sound", "electronic");
+  beatsSel.value = ls("metro_beats", "4");
+  var pv = String(parseFloat(ls("metro_pitch", "1000")) || 1000);
+  if (!pitchSel.querySelector('option[value="' + pv + '"]')) {
+    var po = document.createElement("option");
+    po.value = pv; po.textContent = pv + " Hz";
+    pitchSel.appendChild(po);
+  }
+  pitchSel.value = pv;
+  soundSel.onchange = function () { localStorage.setItem("metro_sound", soundSel.value); };
+  beatsSel.onchange = function () { localStorage.setItem("metro_beats", beatsSel.value); };
+  pitchSel.onchange = function () { localStorage.setItem("metro_pitch", pitchSel.value); };
   document.getElementById("metroMinus").onclick = function () { setBpm(bpm() - 1); };
   document.getElementById("metroPlus").onclick = function () { setBpm(bpm() + 1); };
   btn.onclick = function () {
